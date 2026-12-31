@@ -5,9 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: build
+  cancel-in-progress: true
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: windows-latest, name: Windows }
@@ -25,17 +29,12 @@ jobs:
         run: |
           cd dist
           if [ "$RUNNER_OS" = "Windows" ]; then 7z a ../SnowRally-${{ matrix.name }}.zip SnowRally-*; else zip -qry ../SnowRally-${{ matrix.name }}.zip SnowRally-*; fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SnowRally-${{ matrix.name }}
-          path: SnowRally-${{ matrix.name }}.zip
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
+      # каждая система выкладывает свой архив сразу, не дожидаясь остальных
       - name: Выложить в Releases
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.0.${{ github.run_number }}" *.zip --repo "$GITHUB_REPOSITORY" --title "Снежное ралли 1.0.${{ github.run_number }}" --notes "Скачай архив для своей системы, распакуй и запусти SnowRally."
+          TAG: v1.0.${{ github.run_number }}
+        run: |
+          gh release create "$TAG" --title "Снежное ралли ${TAG#v}" --notes "Скачай архив для своей системы, распакуй и запусти SnowRally." || true
+          gh release upload "$TAG" SnowRally-${{ matrix.name }}.zip --clobber
