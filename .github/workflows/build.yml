@@ -1,0 +1,41 @@
+name: Собрать приложение
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest, name: macOS }
+          - { os: ubuntu-latest, name: Linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npm run build
+      - name: Упаковать
+        shell: bash
+        run: |
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then 7z a ../SnowRally-${{ matrix.name }}.zip SnowRally-*; else zip -qry ../SnowRally-${{ matrix.name }}.zip SnowRally-*; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnowRally-${{ matrix.name }}
+          path: SnowRally-${{ matrix.name }}.zip
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - name: Выложить в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.0.${{ github.run_number }}" *.zip --repo "$GITHUB_REPOSITORY" --title "Снежное ралли 1.0.${{ github.run_number }}" --notes "Скачай архив для своей системы, распакуй и запусти SnowRally."

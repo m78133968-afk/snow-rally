@@ -1,0 +1,16 @@
+{
+  "name": "snow-rally",
+  "productName": "SnowRally",
+  "version": "1.0.0",
+  "description": "Снежное ралли — 3D-гонка по снегу",
+  "author": "m78133968-afk",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . SnowRally --overwrite --out=dist --icon=build/icon --prune=true --ignore=\"^/(dist|\\.github|index\\.html)\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^45.8.0"
+  }
+}
