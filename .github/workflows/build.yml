@@ -14,16 +14,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, name: Windows }
-          - { os: macos-latest, name: macOS }
-          - { os: ubuntu-latest, name: Linux }
+          - { os: windows-latest, name: Windows, args: '' }
+          # Mac собирается на Linux: машины macOS у GitHub бывают подолгу заняты
+          - { os: ubuntu-latest, name: macOS, args: '--platform=darwin --arch=x64' }
+          - { os: ubuntu-latest, name: Linux, args: '' }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm install
-      - run: npm run build
+      - run: npm run build -- ${{ matrix.args }}
       - name: Упаковать
         shell: bash
         run: |
