@@ -68,6 +68,10 @@ h1 .ic{stroke:#9fd8ff;width:.9em;height:.9em;vertical-align:-.1em}
 #menu[data-screen=mp] .tab,#menu[data-screen=join] .tab{display:none}
 #menu:not([data-screen=solo]):not([data-screen=main]) #info,#menu[data-screen=main] .tab[data-tab=car],#menu.guest #maps{display:none!important}
 #menu[data-screen=main] #back,#menu[data-screen=room] #back{display:none}
+/* низкий горизонтальный экран телефона */
+@media (max-height:500px){#menu{overflow-y:auto;justify-content:safe center!important;gap:6px!important;padding-top:6px!important;padding-bottom:6px!important;touch-action:pan-y}
+#menu>*{flex-shrink:0}#menu h1{font-size:24px!important;margin:0}#menu #info{font-size:12px;margin:0}#menu[data-screen=solo] #info{display:none}
+#menu .row{gap:5px}#menu .chip{padding:6px 10px;font-size:13px}#menu .big{padding:11px 18px}#menu #garage{max-height:none!important}#count{font-size:90px}}
 </style>
 </head>
 <body>
